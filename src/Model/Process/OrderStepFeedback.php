@@ -10,7 +10,6 @@ use SilverStripe\Forms\TextField;
 use SilverStripe\ORM\DB;
 use SilverStripe\ORM\FieldType\DBField;
 use Sunnysideup\Ecommerce\Model\Order;
-use Sunnysideup\Ecommerce\Model\Process\OrderEmailRecord;
 use Sunnysideup\Ecommerce\Model\Process\OrderStep;
 use Sunnysideup\EcommerceOrderstepFeedback\Email\OrderStepFeedbackEmail;
 
@@ -45,6 +44,7 @@ class OrderStepFeedback extends OrderStep
      * @var string
      */
     protected $emailClassName = OrderStepFeedbackEmail::class;
+
     protected int $prevMaxDays;
 
     /**
@@ -201,16 +201,10 @@ class OrderStepFeedback extends OrderStep
 
     public function DoneNotRequiredOrNoLongerRequired(Order $order): bool
     {
-        if (
-            ! $this->SendFeedbackEmail ||
-            // can be sent much later than order, hence the FALSE
-             $this->hasBeenSent($order, false) ||
-             $this->isExpiredFeedbackStep($order)
-        ) {
-            return true;
-        }
-
-        return false;
+        return ! $this->SendFeedbackEmail ||
+        // can be sent much later than order, hence the FALSE
+         $this->hasBeenSent($order, false) ||
+         $this->isExpiredFeedbackStep($order);
     }
 
     public function hasBeenSent(Order $order, $checkDateOfOrder = true)
